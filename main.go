@@ -16,6 +16,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("safeextract", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	dest := fs.String("dir", ".", "destination directory for extracted files")
+	dryRun := fs.Bool("dry-run", false, "print the planned extraction without writing")
 	quiet := fs.Bool("quiet", false, "suppress the per-entry log")
 	fs.Usage = func() {
 		fmt.Fprintln(stderr, usage)
@@ -39,7 +40,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	if *quiet {
 		log = io.Discard
 	}
-	stats, err := Extract(f, Options{Dest: *dest, Log: log})
+	stats, err := Extract(f, Options{Dest: *dest, DryRun: *dryRun, Log: log})
 	if err != nil {
 		if errors.Is(err, ErrUnsafePath) {
 			fmt.Fprintf(stderr, "safeextract: rejected %v\n", err)
